@@ -11,15 +11,18 @@
       "import": "./src/index.ts"
     },
     "./theme.css": "./theme.css",
-    "./src/theme.css": "./src/theme.css"
+    "./src/theme.css": "./src/theme.css",
+    "./eslint-preset": "./eslint-preset.mjs"
   },
   "scripts": {
     "dev": "vite",
     "build:showcase": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts"
+    "lint": "eslint .",
+    "test": "tsx --test \"tests/**/*.test.{ts,tsx}\"",
+    "tokens:generate": "node scripts/generate-tokens.mjs",
+    "tokens:check": "node scripts/generate-tokens.mjs --check"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -36,11 +39,13 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
+    "@testing-library/react": "^16.3.3",
     "@types/katex": "^0.16.8",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^10.15.0",
+    "happy-dom": "^21.0.4",
     "katex": "^0.19.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.2",
