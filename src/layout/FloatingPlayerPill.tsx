@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ChevronUp,
   ChevronDown,
+  ListPlus,
   Mic2,
   MoreHorizontal,
   Maximize2,
   Minimize2,
+  Share2,
 } from "lucide-react";
 import { ScrubSlider } from "../primitives/ScrubSlider";
 import { SpringButton } from "../primitives/SpringButton";
@@ -60,6 +62,8 @@ export interface FloatingPlayerPillProps
   onToggleLyrics?: () => void;
   onExpandNowPlaying?: () => void;
   onArtistClick?: () => void;
+  onAddToPlaylist?: () => void;
+  onShare?: () => void;
   onMoreOptions?: () => void;
 
   trailingSlot?: React.ReactNode;
@@ -107,12 +111,16 @@ export const FloatingPlayerPill = React.forwardRef<
       onToggleLyrics,
       onExpandNowPlaying,
       onArtistClick,
+      onAddToPlaylist,
+      onShare,
       onMoreOptions,
       trailingSlot,
       ...props
     },
     ref
   ) => {
+    const [scrubTime, setScrubTime] = useState<number | null>(null);
+
     return (
       <div
         ref={ref}
@@ -155,6 +163,30 @@ export const FloatingPlayerPill = React.forwardRef<
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 sm:min-w-[120px] sm:max-w-[210px] shrink-0">
             {trailingSlot ?? (
               <>
+                {onAddToPlaylist && (
+                  <SpringButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={onAddToPlaylist}
+                    aria-label="Add to playlist"
+                    className="text-text-secondary hover:text-white transition-colors"
+                  >
+                    <ListPlus className="h-4 w-4" />
+                  </SpringButton>
+                )}
+
+                {onShare && (
+                  <SpringButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={onShare}
+                    aria-label="Share song"
+                    className="text-text-secondary hover:text-white transition-colors"
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </SpringButton>
+                )}
+
                 {/* More options (Speed, Sleep timer, Stats) */}
                 {onMoreOptions && (
                   <SpringButton
@@ -212,7 +244,7 @@ export const FloatingPlayerPill = React.forwardRef<
         {/* Lower row: Embedded Scrub Bar with Timings */}
         <div className="mt-1 flex w-full items-center gap-2.5 text-[10px] font-mono text-text-tertiary">
           <span className="w-8 text-right tabular-nums">
-            {formatTime(currentTime)}
+            {formatTime(scrubTime ?? currentTime)}
           </span>
           <div className="flex-1">
             <ScrubSlider
@@ -221,7 +253,11 @@ export const FloatingPlayerPill = React.forwardRef<
               max={duration || 100}
               value={currentTime}
               buffered={buffered}
-              onValueCommit={(val) => onSeek?.(val)}
+              onValueChange={setScrubTime}
+              onValueCommit={(val) => {
+                setScrubTime(null);
+                onSeek?.(val);
+              }}
               tooltipFormatter={(val) => formatTime(val)}
             />
           </div>

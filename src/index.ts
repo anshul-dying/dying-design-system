@@ -6,10 +6,14 @@ export {
   componentTokens,
   ThemeProvider,
   useTheme,
+  extractDynamicPalette,
+  computeDynamicPaletteFromHex,
+  getContrastRatio,
   type Theme,
   type ResolvedTheme,
   type ThemeProviderProps,
   type ThemeContextValue,
+  type DynamicPalette,
   type PrimitiveTokens,
   type SemanticTokens,
   type ComponentTokens,
@@ -116,6 +120,58 @@ export {
   DialogFooter,
   DialogTitle,
   DialogDescription,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  type DropdownMenuItemProps,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  ToastProvider,
+  useToast,
+  type ToastVariant,
+  type ToastAction,
+  type ToastOptions,
+  type ToastProps,
+  type ToastProviderProps,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  SegmentedControl,
+  type TabsVariant,
+  type TabsProps,
+  type TabsListProps,
+  type TabsTriggerProps,
+  type TabsContentProps,
+  type SegmentedControlOption,
+  type SegmentedControlProps,
+  BottomSheet,
+  BottomSheetTrigger,
+  BottomSheetClose,
+  BottomSheetContent,
+  BottomSheetHeader,
+  BottomSheetTitle,
+  BottomSheetDescription,
+  ResponsiveSheet,
+  type BottomSheetContentProps,
+  type ResponsiveSheetProps,
+  ProgressBar,
+  ProgressRing,
+  type ProgressBarProps,
+  type ProgressRingProps,
+  Slider,
+  type SliderProps,
+  CommandPalette,
+  CommandInput,
+  CommandList,
+  CommandGroup,
+  CommandItem,
+  type CommandPaletteProps,
+  type CommandInputProps,
+  type CommandListProps,
+  type CommandGroupProps,
+  type CommandItemProps,
 } from "./components/index";
 
 // Layout Components
@@ -136,11 +192,26 @@ export {
   type SidebarFooterProps,
   FloatingPlayerPill,
   type FloatingPlayerPillProps,
+  BottomNav,
+  type BottomNavProps,
+  BottomNavItem,
+  type BottomNavItemProps,
 } from "./layout/index";
 
 // Effects
 export { AmbientAura, type AmbientAuraProps } from "./effects/AmbientAura";
+export { DustGrainBackdrop, type DustGrainBackdropProps } from "./effects/DustGrainBackdrop";
+export { Grainient, type GrainientProps } from "./effects/Grainient";
+export { TiltSpotlightCard, type TiltSpotlightCardProps } from "./effects/TiltSpotlightCard";
 export { SoundWave, type SoundWaveProps } from "./effects/SoundWave";
+export {
+  ActivityHeatmap,
+  MetricBarChart,
+  type ActivityHeatmapDay,
+  type ActivityHeatmapProps,
+  type MetricBarDatum,
+  type MetricBarChartProps,
+} from "./effects/DataViz";
 
 // Media Components
 export { PageHeader, type PageHeaderProps } from "./media/PageHeader";
@@ -187,3 +258,4 @@ export {
 
 // Utilities
 export { cn } from "./utils/cn";
+export { getHighResArtworkUrl } from "./utils/artwork";

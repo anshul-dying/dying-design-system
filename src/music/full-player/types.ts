@@ -28,8 +28,10 @@ export interface FullPlayerViewProps {
 
   // Queue & Navigation
   queue?: TrackData[];
+  currentIndex?: number;
   onSelectTrack?: (track: TrackData) => void;
   onReorderQueue?: (newQueue: TrackData[]) => void;
+  onMoveQueueItem?: (fromIndex: number, toIndex: number) => void;
   onRemoveFromQueue?: (trackId: string) => void;
   infiniteRadio?: boolean;
   onToggleInfiniteRadio?: (enabled: boolean) => void;
@@ -46,6 +48,7 @@ export interface FullPlayerViewProps {
   volume?: number;
   onVolumeChange?: (volume: number) => void;
   onLikeToggle?: (track: TrackData, liked: boolean) => void;
+  onShare?: () => void;
 
   // Audio / Video Switcher
   mediaMode?: "audio" | "video";

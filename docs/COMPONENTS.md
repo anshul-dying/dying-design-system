@@ -62,6 +62,31 @@ import { Separator } from '@mp/dying';
 
 ## 2. Foundational Components
 
+### `BrandLogo` / `GaneGanLogo`
+Official brand vector mark and typography lockup for GaneGan, dynamically integrated with Dying design tokens and theme modes.
+```tsx
+import { BrandLogo } from '@mp/dying';
+
+// Pure vector mark
+<BrandLogo variant="mark" size="sm" />
+
+// Styled typography wordmark with brand-accent highlighted 'G's
+<BrandLogo variant="wordmark" size="md" subtitle="Streaming Engine" />
+
+// Full lockup (Mark + Wordmark)
+<BrandLogo variant="full" size="md" />
+
+// Squircle App Icon tile with specular highlight
+<BrandLogo variant="app-icon" size="md" />
+
+// Graphite acrylic monochrome tile
+<BrandLogo variant="monochrome-tile" size="md" />
+```
+- **Variants:** `mark`, `wordmark`, `full`, `app-icon`, `monochrome-tile`.
+- **Sizes:** `xs` (16px), `sm` (20px), `md` (28px), `lg` (40px), `xl` (56px), or custom `number`.
+- **Colors:** `brand` (default theme-reactive vermillion/coral), `monochrome`, `white`, `current`.
+- **Props:** `showSubtitle?: boolean`, `subtitle?: string`, `badge?: ReactNode`.
+
 ### `Button`
 Polymorphic action button with variants, sizes, loading states, and icon slots.
 ```tsx
@@ -215,6 +240,35 @@ import {
 </Dialog>
 ```
 
+### `DropdownMenu`
+Action menu built on Radix `DropdownMenu`: opens from a trigger, arrow-key and typeahead navigation, `Escape` and outside-click dismissal, focus returns to the trigger. Items highlight with the `surface-hover` token; `destructive` switches the text to `status-error`.
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  Button,
+} from '@mp/dying';
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="glass">Actions</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    <DropdownMenuLabel>Track</DropdownMenuLabel>
+    <DropdownMenuItem icon={<ListPlus size={16} />} onSelect={addToPlaylist}>
+      Add to playlist
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem destructive onSelect={remove}>Remove</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+`DropdownMenuContent` renders in a portal (default `align="end"`, `sideOffset={6}`). `DropdownMenuItem` takes an optional `icon` and `destructive` flag on top of the Radix item props.
+
 ### `Card`
 Compound surface card container.
 ```tsx
@@ -305,7 +359,7 @@ import { AmbientAura, SoundWave } from '@mp/dying';
 ## 5. Streaming Domain Components
 
 ### `TrackTable` & `TrackRow`
-Responsive audio song table with live waveform indicator, duration formatting, and hover actions.
+Responsive audio song table with live waveform indicator, duration formatting, and hover actions. The like and "..." buttons appear on row hover or keyboard focus, and are always visible on touch screens (`pointer: coarse`). A track with no `duration` (or `0`) shows an empty duration cell instead of `0:00`; pass `showAlbum={false}` when no track has an album.
 ```tsx
 import { TrackTable, type TrackData } from '@mp/dying';
 
@@ -316,6 +370,19 @@ import { TrackTable, type TrackData } from '@mp/dying';
   onTrackSelect={(track) => play(track)}
   onTrackPlay={(track) => play(track)}
   onTrackPause={() => pause()}
+/>
+```
+
+Row actions menu: pass `renderActions` to `TrackTable` (or `actions` to a single `TrackRow`) with `DropdownMenuItem`s and the row's "..." button becomes a menu trigger. Clicks and key presses inside the menu do not select the row. `actions` takes precedence over `onActionClick`.
+```tsx
+<TrackTable
+  tracks={tracks}
+  renderActions={(track) => (
+    <>
+      <DropdownMenuItem onSelect={() => addToQueue(track)}>Add to queue</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => openPlaylistPicker(track)}>Add to playlist</DropdownMenuItem>
+    </>
+  )}
 />
 ```
 
@@ -337,6 +404,7 @@ import { FloatingPlayerPill } from '@mp/dying';
   onVolumeChange={setVolume}
 />
 ```
+Optional `onAddToPlaylist` shows an "Add to playlist" button next to the playback options button.
 
 ### `FullImmersionLyrics`
 Accessible Radix Dialog modal for time-synced fullscreen lyrics.
@@ -385,6 +453,8 @@ import { QuickPicksGrid, QuickPickRow, type TrackData } from '@mp/dying';
   ))}
 </QuickPicksGrid>
 ```
+The "more options" button only renders when `actions` (menu items, same as `TrackRow`) or `onActionClick` is passed.
+The queue and "more options" buttons take no width until the row is hovered, keyboard focused or has an open menu, so titles use the full row. On touch screens they are always shown.
 
 ### `FullPlayerView`
 YouTube Music desktop full-screen player view with large album artwork, soft 10% dynamic ambient aura glow, scrub slider, and 3-tab right panel (`UP NEXT`, `LYRICS`, `RELATED`).

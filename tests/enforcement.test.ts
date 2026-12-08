@@ -1,15 +1,19 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { ESLint } from "eslint";
 
-describe("Strict Dying Design System Enforcement Suite", () => {
-  // Use the root app ESLint configuration file
-  const appEslintConfigPath = path.resolve(
-    process.cwd(),
-    "../../frontend/app/eslint.config.mjs"
-  );
+const appEslintConfigPath = path.resolve(
+  process.cwd(),
+  "../../frontend/app/eslint.config.mjs"
+);
+const hasMonorepoConfig = fs.existsSync(appEslintConfigPath);
 
+describe(
+  "Strict Dying Design System Enforcement Suite",
+  { skip: !hasMonorepoConfig && "Monorepo frontend/app/eslint.config.mjs not present in standalone repo" },
+  () => {
   const eslint = new ESLint({
     overrideConfigFile: appEslintConfigPath,
   });

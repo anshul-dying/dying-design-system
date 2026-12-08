@@ -11,7 +11,12 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@mp/dying": ["./src"],
+      "@/components/MathView": ["./demo/MathView.tsx"]
+    }
   },
   "include": ["src/**/*", "demo/**/*"],
   "exclude": ["node_modules"]
