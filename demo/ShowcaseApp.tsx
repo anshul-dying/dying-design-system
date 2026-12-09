@@ -17,15 +17,19 @@ import {
   Separator,
   Button,
   Badge,
+  Switch,
+  SegmentedControl,
+  useTheme,
 } from '@mp/dying';
 import { ComponentsSection } from './components/ComponentsSection';
 import { MathSection } from './components/MathSection';
 import { TokensSection } from './components/TokensSection';
 import { ChecklistSection } from './components/ChecklistSection';
 import { MusicSection } from './components/MusicSection';
+import { Material3ShowcaseSection } from './components/Material3ShowcaseSection';
 
 function DyingPortalContent() {
-  const validTabs = ['components', 'math', 'tokens', 'checklist', 'audio'];
+  const validTabs = ['components', 'material3', 'math', 'tokens', 'checklist', 'audio'];
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -35,7 +39,15 @@ function DyingPortalContent() {
     return 'components';
   });
 
-  const [currentTheme, setCurrentTheme] = useState<'dark' | 'oled' | 'light'>('dark');
+  // Live Theme & A11y Inspector state via @mp/dying ThemeProvider
+  const {
+    resolvedTheme,
+    setTheme,
+    reduceTransparency,
+    setReduceTransparency,
+    dynamicAccentEnabled,
+    setDynamicAccentEnabled,
+  } = useTheme();
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -46,18 +58,9 @@ function DyingPortalContent() {
     }
   };
 
-  const handleThemeChange = (newTheme: 'dark' | 'oled' | 'light') => {
-    setCurrentTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-    if (newTheme === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
-  };
-
   return (
     <OledBase grain={true}>
+      {/* Top Header Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/80 backdrop-blur-2xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
           <div className="flex items-center gap-3">
@@ -74,43 +77,36 @@ function DyingPortalContent() {
             <Badge variant="accent" size="sm">DYING v2.0</Badge>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-text-tertiary hidden sm:inline">Theme:</span>
-            <div className="flex rounded-lg border border-border-subtle bg-surface p-0.5">
-              <Button
-                variant={currentTheme === 'dark' ? 'primary' : 'ghost'}
-                size="xs"
-                onClick={() => handleThemeChange('dark')}
-                leftIcon={<Moon size={13} />}
-                className="h-7 px-2"
-                aria-label="Switch to Dark theme"
-              >
-                <span className="hidden sm:inline">Dark</span>
-              </Button>
-              <Button
-                variant={currentTheme === 'oled' ? 'primary' : 'ghost'}
-                size="xs"
-                onClick={() => handleThemeChange('oled')}
-                leftIcon={<Disc size={13} />}
-                className="h-7 px-2"
-                aria-label="Switch to OLED theme"
-              >
-                <span className="hidden sm:inline">OLED</span>
-              </Button>
-              <Button
-                variant={currentTheme === 'light' ? 'primary' : 'ghost'}
-                size="xs"
-                onClick={() => handleThemeChange('light')}
-                leftIcon={<Sun size={13} />}
-                className="h-7 px-2"
-                aria-label="Switch to Light theme"
-              >
-                <span className="hidden sm:inline">Light</span>
-              </Button>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 border-r border-border-subtle pr-3">
+              <Switch
+                checked={reduceTransparency}
+                onCheckedChange={setReduceTransparency}
+                aria-label="Toggle reduce transparency"
+              />
+              <span className="text-xs text-text-secondary">Solid Glass</span>
+              <Switch
+                checked={dynamicAccentEnabled}
+                onCheckedChange={setDynamicAccentEnabled}
+                aria-label="Toggle dynamic accent"
+              />
+              <span className="text-xs text-text-secondary">Dynamic Accent</span>
             </div>
+            <SegmentedControl
+              size="sm"
+              value={resolvedTheme}
+              onValueChange={(val) => setTheme(val)}
+              aria-label="Theme selector"
+              options={[
+                { value: 'dark', label: 'Dark', icon: <Moon size={12} /> },
+                { value: 'oled', label: 'OLED', icon: <Disc size={12} /> },
+                { value: 'light', label: 'Light', icon: <Sun size={12} /> },
+              ]}
+            />
           </div>
         </div>
 
+        {/* Enterprise Portal Tabs */}
         <div className="border-t border-border-subtle/50 bg-surface/40 px-4 sm:px-8">
           <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto py-2 no-scrollbar">
             <Button
@@ -120,6 +116,14 @@ function DyingPortalContent() {
               leftIcon={<Layers size={14} />}
             >
               Components & Primitives
+            </Button>
+            <Button
+              variant={activeTab === 'material3' ? 'primary' : 'ghost'}
+              size="sm"
+              onClick={() => handleTabChange('material3')}
+              leftIcon={<Disc size={14} />}
+            >
+              Material 3 & Adaptive
             </Button>
             <Button
               variant={activeTab === 'math' ? 'primary' : 'ghost'}
@@ -157,7 +161,9 @@ function DyingPortalContent() {
         </div>
       </header>
 
+      {/* Main Content Area */}
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8 space-y-12">
+        {/* Hero Section */}
         <section className="flex flex-col gap-3 border-b border-border-subtle pb-8">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-status-success" />
@@ -173,7 +179,8 @@ function DyingPortalContent() {
         </section>
 
         {activeTab === 'components' && <ComponentsSection />}
-        {activeTab === 'math' && <MathSection currentTheme={currentTheme} />}
+        {activeTab === 'material3' && <Material3ShowcaseSection />}
+        {activeTab === 'math' && <MathSection currentTheme={resolvedTheme} />}
         {activeTab === 'tokens' && <TokensSection />}
         {activeTab === 'checklist' && <ChecklistSection />}
         {activeTab === 'audio' && <MusicSection />}
